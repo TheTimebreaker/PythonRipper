@@ -1,8 +1,9 @@
 """Main module for interacting with https://gelbooru.com/ ."""
 
+import asyncio
 import json
 import logging
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Mapping
 from typing import Any, Literal, final
 
 import aiofiles
@@ -71,8 +72,7 @@ class GelbooruAPI(scraper.DownloadhistoryScraper):
 
         async def test_session() -> bool:
             params: dict[str, str | int] = {"s": "post", "limit": 1}
-            await self.LIMIT.wait()
-            res = await self.session.get(self.API_URL, params=params)
+            res = await self.request(self.API_URL, params=params)
             validity = res.status_code == 200
             if not validity:
                 logging.error("[%s] - Created session could not be verified to work. Maybe your API credentials aren't valid?", self.ME.upper())
@@ -89,11 +89,22 @@ class GelbooruAPI(scraper.DownloadhistoryScraper):
 
         return True
 
+    async def request(self, url: str, params: Mapping[str, str | int] | None = None) -> httpx.Response:
+        for i in (5, 5, 5, 7, 10, 10, 60, 60):
+            await self.LIMIT.wait()
+            res = await self.session.get(url, params=params)
+            if res.status_code == 429:
+                logging.warning("[%s] - waiting because status code is %s", self.ME.upper(), res.status_code)
+                await asyncio.sleep(i)
+                continue
+            return res
+        raise cf.ExtractorStopError("Probably hit a hard rate limit")
+
     async def does_this_exist(self, tagname: str) -> bool:
         params: dict[str, str | int] = {"s": "post", "tags": self.format_tagname(tagname)}
-        await self.LIMIT.wait()
-        res = await self.session.get(self.API_URL, params=params)
-        return "post" in res.json() and bool(res.json()["post"])
+        res = await self.request(self.API_URL, params=params)
+        data: dict[Any, Any] = res.json()
+        return bool(data.get("post", False))
 
     def is_content_rating_allowed(self, data: scraper.PostData) -> bool:
         allowed_ratings = self.config.settings.extractor.gelbooru.allowed_ratings
@@ -131,9 +142,8 @@ class GelbooruAPI(scraper.DownloadhistoryScraper):
             if post_id is None:
                 raise ValueError("Neither post id nor json_data given (one is necessary).")
             params = {"s": "post", "id": post_id}
-            await self.LIMIT.wait()
             try:
-                res = await self.session.get(self.API_URL, params=params)
+                res = await self.request(self.API_URL, params=params)
                 json_data = res.json()["post"][0]
             except (json.JSONDecodeError, KeyError) as error:
                 raise cf.ExtractorSkipError from error
@@ -191,8 +201,7 @@ class GelbooruAPI(scraper.DownloadhistoryScraper):
         params: dict[str, str | int] = {"s": "post", "limit": 100, "pid": 0, "tags": tagname}
         assert isinstance(params["pid"], int)
         while more_files:
-            await self.LIMIT.wait()
-            res = await self.session.get(self.API_URL, params=params)
+            res = await self.request(self.API_URL, params=params)
 
             # API limit reached. Recalculation of tagNameFormatted
             if res.text == "Too deep! Pull it back some. Holy fuck.":
