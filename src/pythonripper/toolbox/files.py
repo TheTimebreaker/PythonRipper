@@ -427,7 +427,7 @@ def image_converter_sync(
         else:
             return False
 
-    supported_formats = {".png", ".jpg", ".bmp", ".webp", ".tiff", ".gif", ".psd"}
+    supported_formats = {".png", ".jpg", ".jxl", ".bmp", ".webp", ".tiff", ".gif", ".psd"}
     file_suffix = swap_alt_extensions(file.suffix.lower())
     goal_format = swap_alt_extensions(goal_format)
     file_is_goalformat = file_suffix == goal_format
