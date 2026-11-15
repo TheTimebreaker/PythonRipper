@@ -118,7 +118,10 @@ class RedditAPI(scraper.TaggableScraper):
         if not tagname.startswith(("u/", "user/", "r/")):
             return False
         tagname = self.format_tagname(tagname)
-        res = await self.request(self.SUB_URL.format(subreddit=tagname, endpoint=""))
+        try:
+            res = await self.request(self.SUB_URL.format(subreddit=tagname, endpoint=""))
+        except cf.ExtractorStopError:
+            return False
         resjson: dict[str, Any] = res.json()
 
         try:
