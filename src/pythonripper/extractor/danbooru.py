@@ -13,6 +13,10 @@ import pythonripper.toolbox.scraperclasses as scraper
 from pythonripper.toolbox.config.model import DanbooruRatings
 
 
+class GoldLockedError(Exception):
+    pass
+
+
 @final
 class DanbooruAPI(scraper.DownloadhistoryScraper):
     HOMEPAGE = "https://danbooru.donmai.us/"
@@ -102,6 +106,17 @@ class DanbooruAPI(scraper.DownloadhistoryScraper):
             "A request failed to return a valid status code. Indicates a deeper issue with either rate limit or the destination server."
         )
 
+    def __is_post_goldlocked(self, data: scraper.TagsData) -> bool:
+        illegal_tags: list[str] = ["loli"]
+        all_tags = [
+            *data.get("artists", []),
+            *data.get("characters", []),
+            *data.get("metatags", []),
+            *data.get("parodies", []),
+            *data.get("tags", []),
+        ]
+        return any(illegal_tag in all_tags for illegal_tag in illegal_tags)
+
     async def _get_post_data(self, post_id: str | None = None, json_data: dict[str, Any] | None = None) -> scraper.PostData:
         if json_data is None:
             if post_id is None:
@@ -111,11 +126,6 @@ class DanbooruAPI(scraper.DownloadhistoryScraper):
         if post_id is None:
             post_id = str(json_data["id"])
 
-        filehash = json_data.get("md5", False)
-        if filehash is False:
-            logging.error("[%s] - Could not find md5 field in data from %s", self.ME.upper(), post_id)
-            raise cf.ExtractorSkipError(f"Could not find md5 field in data from {post_id}") from KeyError
-
         tags = scraper.TagsData(
             artists=[self.invert_formatting(tag) for tag in str(json_data["tag_string_artist"]).split(" ")],
             parodies=[self.invert_formatting(tag) for tag in str(json_data["tag_string_copyright"]).split(" ")],
@@ -123,6 +133,13 @@ class DanbooruAPI(scraper.DownloadhistoryScraper):
             tags=[self.invert_formatting(tag) for tag in str(json_data["tag_string_general"]).split(" ")],
             metatags=[self.invert_formatting(tag) for tag in str(json_data["tag_string_meta"]).split(" ")],
         )
+
+        filehash = json_data.get("md5", False)
+        if filehash is False:
+            is_gold_account_locked = self.__is_post_goldlocked(tags)
+            if is_gold_account_locked:
+                raise GoldLockedError(f"Post {post_id} contained tags that require a gold-account to be viewed.")
+            raise KeyError(f"Could not find md5 field in data from {post_id}")
 
         rating_field: str | Literal[False] = json_data.get("rating", False)
         if not rating_field:
@@ -191,10 +208,8 @@ class DanbooruAPI(scraper.DownloadhistoryScraper):
             for post in data:
                 try:
                     post_data = await self._get_post_data(json_data=post)
-                except KeyError:
-                    logging.warning(
-                        "[%s] - Keyerror encountered on post %s . Often indicates gold-account-locked or deleted posts.", self.ME.upper(), post["id"]
-                    )
+                except GoldLockedError:
+                    logging.warning("[%s] - Gold-account locked post %s .", self.ME.upper(), post["id"])
                     continue
                 except cf.ExtractorSkipError:
                     logging.error("[%s] - Failed to download post %s.", self.ME.upper(), post["id"])
