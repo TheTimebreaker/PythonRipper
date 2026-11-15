@@ -688,9 +688,11 @@ class TaggableScraper(Scraper):
 
 
 class DownloadhistoryScraper(TaggableScraper):
+    DOWNLOADHISTORY_ID_TYPE: Literal["int", "str"] = "int"
+
     def __init__(self, config: ConfigObject) -> None:
         super().__init__(config)
-        self.history = f.SqlDownloadHistory(self.WEBSITE_NAME, self.config)
+        self.history = f.SqlDownloadHistory(self.WEBSITE_NAME, self.config, self.DOWNLOADHISTORY_ID_TYPE)
 
 
 # self, url, dpath, filename, ignore_download_history

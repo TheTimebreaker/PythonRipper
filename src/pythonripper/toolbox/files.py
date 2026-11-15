@@ -558,11 +558,15 @@ async def read_update_file(dpath: Path, bottom_line: bool = False) -> list[str] 
 
 
 class SqlDownloadHistory:
-    def __init__(self, name: str, config: ConfigObject) -> None:
+    def __init__(self, name: str, config: ConfigObject, id_type: Literal["int", "str"] = "int") -> None:
         self.name = name
         self.path = config.paths.downloadhistory() / f"{self.name.lower()}_downloadhistory.db"
         self.conn = sqlite3.connect(self.path)
-        self.conn.execute("CREATE TABLE IF NOT EXISTS downloads (id INTEGER PRIMARY KEY)")
+        if id_type == "int":
+            type_str = "INTEGER"
+        elif id_type == "str":
+            type_str = "STRING"
+        self.conn.execute(f"CREATE TABLE IF NOT EXISTS downloads (id {type_str} PRIMARY KEY)")
         self.conn.commit()
 
     def add(self, file_id: str) -> None:
