@@ -19,7 +19,7 @@ def combinations_preserving_order(items: list[str]) -> Generator[list[str]]:
     yield from [list(combo) for r in range(1, len(items) + 1) for combo in combinations(items, r)]
 
 
-class EroProfile(scraper.TaggableScraper):
+class EroProfile(scraper.DownloadhistoryScraper):
     HOMEPAGE = "https://reddit.com"
     POST_PATTERN = r"/m/(?:photos|videos)/view/([a-zA-Z\d\-_]+)"
 
@@ -31,6 +31,7 @@ class EroProfile(scraper.TaggableScraper):
     LIMIT = asynciolimiter.LeakyBucketLimiter(100 / 60, capacity=990)
     SPACE_REPLACE = "-"
     PAGE_START: int = 1
+    DOWNLOADHISTORY_ID_TYPE = "str"
 
     session: httpx.AsyncClient
     mode: Literal["photos", "videos"]
@@ -244,9 +245,13 @@ class EroProfile(scraper.TaggableScraper):
 class EroProfilePictures(EroProfile):
     mode = "photos"
     ME = "eroprofile-photos"
+    # photos and videos use completely separate IDs and theres a risk of accidentally not downloading something, because the other media type
+    # already consumed that ID
+    WEBSITE_NAME = "eroprofile-photos"
 
 
 @final
 class EroProfileVideos(EroProfile):
     mode = "videos"
     ME = "eroprofile-videos"
+    WEBSITE_NAME = "eroprofile-videos"
