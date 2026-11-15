@@ -196,6 +196,10 @@ class DanbooruAPI(scraper.DownloadhistoryScraper):
                         "[%s] - Keyerror encountered on post %s . Often indicates gold-account-locked or deleted posts.", self.ME.upper(), post["id"]
                     )
                     continue
+                except cf.ExtractorSkipError:
+                    logging.error("[%s] - Failed to download post %s.", self.ME.upper(), post["id"])
+                    continue
+
                 if post_data["identifier"] in update_ids:
                     return
                 yield post_data
