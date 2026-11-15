@@ -277,7 +277,8 @@ class PixivArtistAPI(PixivRoot):
     async def does_this_exist(self, tagname: str) -> bool:
         tagname = self.format_tagname(tagname)
         res = await self.request(f"{self.base_api_url}/v1/user/illusts", params={"user_id": tagname})
-        return bool("user" in res.json()) and bool(str(res.json()["user"]["id"]) == tagname) and bool(res.json()["illusts"])
+        data = res.json()
+        return "user" in data and str(data["user"]["id"]) == tagname and "illusts" in data
 
     async def _fetch_posts(
         self, tagname: str, update_ids: list[str] | None = None, ignore_contentfilters: bool = False  # noqa: ARG002
