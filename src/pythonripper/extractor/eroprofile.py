@@ -77,6 +77,13 @@ class EroProfile(scraper.DownloadhistoryScraper):
             raise ValueError("No post id given. Other fetching methods are impossible.")
         post_url = self.URL_POST.format(endpoint=self.mode, post_id=post_id)
         res = await self.session.get(post_url)
+        if res.status_code != 200:
+            msg = (
+                f"[{self.ME.upper()}] - Could not get post data for postID '{post_id}' "
+                f"because the server did not respond with a valid response status ({res.status_code}). Maybe the post was deleted?"
+            )
+            logging.error(msg)
+            raise cf.ExtractorSkipError(msg)
 
         post_soup = bs4.BeautifulSoup(res.text, "html.parser")
 
@@ -216,6 +223,7 @@ class EroProfile(scraper.DownloadhistoryScraper):
         url = self.URL_TAG.format(endpoint=self.mode)
 
         for page in count(self.PAGE_START):
+            # for page in count(4084):  # last: 4082
             params: dict[str, str | int] = {
                 "niche": niche,
                 "pnum": page,
@@ -235,6 +243,14 @@ class EroProfile(scraper.DownloadhistoryScraper):
                 post_id = extract_postid_from_element(element)
                 if post_id in update_ids:
                     return
+
+                # because the Data getter sends an additional request BEFORE the Scraper download function realizes it doesnt actually need this post
+                # we fake a result thats good enough to prevent excessive server requests
+                # TODO: do this for other extractors as well
+                elif self.history.contains(post_id):
+                    yield scraper.PostData(identifier=post_id, elements=[])
+                    continue
+
                 try:
                     yield await self._get_post_data(post_id)
                 except cf.ExtractorSkipError:
