@@ -26,6 +26,7 @@ class Format(StrEnum):
     TIFF = ".tiff"
     BMP = ".bmp"
     PSD = ".psd"
+    "Photoshop Document"
     XCF = ".xcf"
     PDN = ".pdn"
     WEBM = ".webm"  # VIDEO

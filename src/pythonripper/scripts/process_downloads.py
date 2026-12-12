@@ -14,7 +14,7 @@ import pythonripper.toolbox.centralfunctions as cf
 import pythonripper.toolbox.files as f
 import pythonripper.toolbox.subscription_management as sm
 from pythonripper.toolbox.config import ConfigObject, config
-from pythonripper.toolbox.config.model import FileDeletionMode
+from pythonripper.toolbox.config.model import FileDeletionMode, Format
 
 
 class ExitError(Exception):
@@ -197,7 +197,7 @@ class Worker:
         if settings.enabled is False:
             print("No image file conversion conducted due to settings.")
         else:
-            if settings.target_format == ".jpg":
+            if settings.target_format in (Format.JPEG, Format.JPEGXL):
                 list_files = f.list_files(path)
                 len_list_files = len(list_files)
                 lasttime = time.time()

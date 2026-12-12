@@ -26,7 +26,7 @@ from send2trash import send2trash
 
 import pythonripper.toolbox.centralfunctions as cf
 from pythonripper.toolbox.config import ConfigObject, config
-from pythonripper.toolbox.config.model import DimensionLimit, FileDeletionMode, alternative_extensions
+from pythonripper.toolbox.config.model import DimensionLimit, FileDeletionMode, Format, alternative_extensions
 
 
 def match_extension(string: str, before_symbol: str = ".") -> str | None:
@@ -300,8 +300,6 @@ async def download_file(
     path.mkdir(exist_ok=True, parents=True)
     if filename.endswith("None"):
         raise TypeError("Filename parameter in download was None, this is almost certainly a bug and not intended.")
-    if filename.endswith(".jpeg"):
-        filename = filename.replace(".jpeg", ".jpg")
     filename = verify_filename(filename)
     path_to_filename = path / filename
 
@@ -462,18 +460,18 @@ def image_converter_sync(
 
         img = resize_if_needed(img)
 
-        if goal_format == ".png":
+        if goal_format == Format.PNG:
             img.save(file_converted)
-        elif goal_format == ".jpg":
+        elif goal_format == Format.JPEG:
             img = img.convert("RGB")
             img.save(file_converted, quality=quality_setting)
-        elif goal_format == ".jxl":
+        elif goal_format == Format.JPEGXL:
             if img.mode == "P":  # palette not supported in JXL
                 logging.info("Changed image mode to RGB because of an unsupported color profile in the original.")
                 img = img.convert("RGB")
 
             try:
-                if file_suffix == ".jpg":
+                if file_suffix == Format.JPEG:
                     lossless_container_swaps = config.settings.general.image_conversion_settings.lossless_container_swaps
                     img.save(file_converted, quality=quality_setting, allow_jpeg_reconstruction=False, lossless_jpeg=lossless_container_swaps)
                 else:
@@ -509,7 +507,7 @@ def image_converter_sync(
         else:
             return False
 
-    supported_formats = {".png", ".jpg", ".jxl", ".bmp", ".webp", ".tiff", ".gif", ".psd"}
+    supported_formats = {Format.PNG, Format.JPEG, Format.JPEGXL, Format.BMP, Format.WEBP, Format.TIFF, Format.GIF, Format.PSD}
     file_suffix = swap_alt_extensions(file.suffix.lower())
     goal_format = swap_alt_extensions(goal_format)
     file_is_goalformat = file_suffix == goal_format
@@ -525,7 +523,7 @@ def image_converter_sync(
             return
 
         new_file: Path
-        if file_suffix == ".psd":
+        if file_suffix == Format.PSD:
             psd = PSDImage.open(file)
             new_file = funnel(psd.composite())
         elif file_suffix in supported_formats:
