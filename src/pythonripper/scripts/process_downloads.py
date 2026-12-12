@@ -179,10 +179,12 @@ class Worker:
 
     def remove_unwanted_file_formats(self, path: Path, unwanted_extensions: Iterable[str] | None = None) -> None:
         print("Removing unwanted file formats.")
+        print(f"Working in directory: {path}")
+        print(f"Unwanted formats: {unwanted_extensions}")
         if unwanted_extensions:
-            for file in f.iter_files(path):
-                mat = f.match_extension(file.name)
-                if mat and mat in unwanted_extensions:
+            for file in f.iter_files(path, include_subdirs=True, allowed_file_extensions=unwanted_extensions):
+                logging.info("Checking file %s .", file)
+                if file.suffix in unwanted_extensions:
                     if self.config.settings.general.file_deletion_mode == FileDeletionMode.RECYCLEBIN:
                         send2trash(file)
                     elif self.config.settings.general.file_deletion_mode == FileDeletionMode.PERMANENT:
@@ -353,5 +355,5 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
-    cf.init_logger(config, "error", False)
+    cf.init_logger(config, "info", False)
     asyncio.run(main())

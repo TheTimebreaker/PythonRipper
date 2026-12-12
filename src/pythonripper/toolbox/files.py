@@ -9,7 +9,7 @@ import shutil
 import sqlite3
 import subprocess
 import sys
-from collections.abc import Generator
+from collections.abc import Generator, Iterable
 from http.cookiejar import Cookie, MozillaCookieJar
 from pathlib import Path
 from typing import Any, Literal
@@ -44,7 +44,10 @@ def match_extension(string: str, before_symbol: str = ".") -> str | None:
 
 
 def iter_filesystem_es(
-    input_dir: Path, include_subdirs: bool = True, return_type: Literal["files", "directories", "both"] = "files"
+    input_dir: Path,
+    include_subdirs: bool = True,
+    return_type: Literal["files", "directories", "both"] = "files",
+    allowed_file_extensions: Iterable[str] | None = None,
 ) -> Generator[Path]:
     logging.info(
         "Using 'Everything search' to iter elements from %s (%s).",
@@ -67,6 +70,8 @@ def iter_filesystem_es(
     if not include_subdirs:
         input_depth = len(input_dir.parents)
         cmd.append(f"depth:{input_depth+1}")
+    if allowed_file_extensions:
+        cmd.append(f"ext:{';'.join(allowed_file_extensions)}")
 
     with subprocess.Popen(
         cmd,
@@ -97,7 +102,10 @@ def iter_filesystem_es(
 
 
 def iter_filesystem_walk(
-    input_dir: Path, include_subdirs: bool = True, return_type: Literal["files", "directories", "both"] = "files"
+    input_dir: Path,
+    include_subdirs: bool = True,
+    return_type: Literal["files", "directories", "both"] = "files",
+    allowed_file_extensions: Iterable[str] | None = None,
 ) -> Generator[Path]:
     logging.info(
         "Using 'os.walk' to iter elements from %s (%s).",
@@ -109,14 +117,17 @@ def iter_filesystem_walk(
         for root, dirs, files in os.walk(input_dir):
             if return_type in ("files", "both"):
                 for file in files:
-                    yield Path(root) / file
+                    p = Path(root) / file
+                    if allowed_file_extensions is None or p.suffix in allowed_file_extensions:
+                        yield p
             if return_type in ("directories", "both"):
                 for dir in dirs:
                     yield Path(root) / dir
     else:
         for p in input_dir.iterdir():
             if return_type in ("files", "both") and p.is_file():
-                yield p
+                if allowed_file_extensions is None or p.suffix in allowed_file_extensions:
+                    yield p
             if return_type in ("directories", "both") and p.is_dir():
                 yield p
 
@@ -128,12 +139,16 @@ def iter_directories(input_dir: Path, include_subdirs: bool = True) -> Generator
     return iter_filesystem_walk(input_dir=input_dir, include_subdirs=include_subdirs, return_type="directories")
 
 
-def iter_files(input_dir: Path, include_subdirs: bool = True) -> Generator[Path]:
+def iter_files(input_dir: Path, include_subdirs: bool = True, allowed_file_extensions: Iterable[str] | None = None) -> Generator[Path]:
     """Generator for all files in a given directory (optionally including subdirs)"""
     everything_installed: bool = bool(shutil.which("es") or shutil.which("es.exe"))
     if everything_installed and config.settings.general.paths.use_es_search:
-        return iter_filesystem_es(input_dir=input_dir, include_subdirs=include_subdirs, return_type="files")
-    return iter_filesystem_walk(input_dir=input_dir, include_subdirs=include_subdirs, return_type="files")
+        return iter_filesystem_es(
+            input_dir=input_dir, include_subdirs=include_subdirs, return_type="files", allowed_file_extensions=allowed_file_extensions
+        )
+    return iter_filesystem_walk(
+        input_dir=input_dir, include_subdirs=include_subdirs, return_type="files", allowed_file_extensions=allowed_file_extensions
+    )
 
 
 def list_directories(input_dir: Path, include_subdirs: bool = True) -> list[Path]:

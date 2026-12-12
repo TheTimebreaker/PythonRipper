@@ -25,6 +25,6 @@ from .extractor_yandere import ExtractorYandereSettings, YandereRatings
 from .pathsettings import PathSettings
 from .imageconversionsettings import ImageConversionSettings, DimensionLimit
 from .exclusionsettings import ExclusionSettings
-from .shared_model_data import alternative_extensions
+from .shared_model_data import alternative_extensions, Format, AUDIO_FORMATS, VIDEO_FORMATS, IMAGE_FORMATS
 
 from .main import GeneralSettings, ExtractorSettings, AppSettings, FileDeletionMode, get_settingsmanager_object
