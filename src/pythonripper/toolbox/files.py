@@ -155,9 +155,9 @@ def list_directories(input_dir: Path, include_subdirs: bool = True) -> list[Path
     return [x for x in iter_directories(input_dir, include_subdirs)]
 
 
-def list_files(input_dir: Path, include_subdirs: bool = True) -> list[Path]:
+def list_files(input_dir: Path, include_subdirs: bool = True, allowed_file_extensions: Iterable[str] | None = None) -> list[Path]:
     """Returns list (fullpath) of all files in a given directory"""
-    return [x for x in iter_files(input_dir, include_subdirs)]
+    return [x for x in iter_files(input_dir, include_subdirs, allowed_file_extensions=allowed_file_extensions)]
 
 
 def is_dir_empty(directory: Path) -> bool:
