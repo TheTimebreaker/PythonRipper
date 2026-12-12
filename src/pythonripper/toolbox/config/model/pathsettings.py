@@ -7,6 +7,15 @@ from .shared_model_data import StrictBaseModel
 
 class PathSettings(StrictBaseModel):
     _user_data_path = platformdirs.PlatformDirs("PythonRipper", "TheTimebreaker").user_data_path
+    use_es_search: bool = Field(
+        default=False,
+        title="Use Everything search",
+        description=(
+            "Will use voidtools 'Everything search' for operations that iterate over files and directories within a given path.\n"
+            "This will be significantly faster, if the given path is indexed and if 'Everything search' is correctly installed.\n"
+            "If enabled, it will still be checked whether 'Everything search' is working correctly and will fall back to other methods if not."
+        ),
+    )
     downloads: DirectoryPath = Field(
         default=_user_data_path / "downloads",
         title="Download root directory",

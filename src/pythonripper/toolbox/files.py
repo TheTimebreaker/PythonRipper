@@ -43,39 +43,96 @@ def match_extension(string: str, before_symbol: str = ".") -> str | None:
     return None
 
 
-def list_files(input_dir: Path, include_subdirs: bool = True) -> list[Path]:
-    """Returns list (fullpath) of all files in a given directory (including subdirs)"""
-    return [x for x in iter_files(input_dir, include_subdirs)]
+def iter_filesystem_es(
+    input_dir: Path, include_subdirs: bool = True, return_type: Literal["files", "directories", "both"] = "files"
+) -> Generator[Path]:
+    # Build Everything search query
+    cli = shutil.which("es") or shutil.which("es.exe")
+    if not cli:
+        raise RuntimeError
+
+    cmd: list[str] = [
+        cli,
+        "-cp",
+        "65001",  # Force UTF-8 output
+        "-full-path",
+        "-path",
+        str(input_dir),
+    ]
+    if not include_subdirs:
+        input_depth = len(input_dir.parents)
+        cmd.append(f"depth:{input_depth+1}")
+
+    with subprocess.Popen(
+        cmd,
+        stdout=subprocess.PIPE,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    ) as proc:
+        if not proc.stdout:
+            sys.exit(1)
+        for line in proc.stdout:
+            file_path_str = line.rstrip("\r\n")
+            if not file_path_str:
+                continue
+
+            file_path: Path = Path(file_path_str)
+            if not file_path.exists():
+                continue
+            if return_type == "files" and not file_path.is_file():
+                continue
+            elif return_type == "directories" and not file_path.is_dir():
+                continue
+
+            yield file_path
+
+        if proc.wait() != 0:
+            raise RuntimeError(f"Everything exited with code {proc.returncode}")
+
+
+def iter_filesystem_walk(
+    input_dir: Path, include_subdirs: bool = True, return_type: Literal["files", "directories", "both"] = "files"
+) -> Generator[Path]:
+    if include_subdirs:
+        # As much as I dislike os for this, it is about 10 times faster compared to Path().rglob("*")
+        for root, dirs, files in os.walk(input_dir):
+            if return_type in ("files", "both"):
+                for file in files:
+                    yield Path(root) / file
+            if return_type in ("directories", "both"):
+                for dir in dirs:
+                    yield Path(root) / dir
+    else:
+        for p in input_dir.iterdir():
+            if return_type in ("files", "both") and p.is_file():
+                yield p
+            if return_type in ("directories", "both") and p.is_dir():
+                yield p
+
+
+def iter_directories(input_dir: Path, include_subdirs: bool = True) -> Generator[Path]:
+    everything_installed: bool = bool(shutil.which("es") or shutil.which("es.exe"))
+    if everything_installed and config.settings.general.paths.use_es_search:
+        return iter_filesystem_es(input_dir=input_dir, include_subdirs=include_subdirs, return_type="directories")
+    return iter_filesystem_walk(input_dir=input_dir, include_subdirs=include_subdirs, return_type="directories")
 
 
 def iter_files(input_dir: Path, include_subdirs: bool = True) -> Generator[Path]:
     """Generator for all files in a given directory (optionally including subdirs)"""
-    if include_subdirs:
-        # As much as I dislike os for this, it is about 10 times faster compared to Path().rglob("*")
-        for root, _dirs, files in os.walk(input_dir):
-            for file in files:
-                yield Path(root) / file
-    else:
-        for p in input_dir.iterdir():
-            if p.is_file():
-                yield p
+    everything_installed: bool = bool(shutil.which("es") or shutil.which("es.exe"))
+    if everything_installed and config.settings.general.paths.use_es_search:
+        return iter_filesystem_es(input_dir=input_dir, include_subdirs=include_subdirs, return_type="files")
+    return iter_filesystem_walk(input_dir=input_dir, include_subdirs=include_subdirs, return_type="files")
 
 
 def list_directories(input_dir: Path, include_subdirs: bool = True) -> list[Path]:
     return [x for x in iter_directories(input_dir, include_subdirs)]
 
 
-def iter_directories(input_dir: Path, include_subdirs: bool = True) -> Generator[Path]:
-    """Yields all folders (recursively)"""
-    if include_subdirs:
-        # As much as I dislike os for this, it is about 10 times faster compared to Path().rglob("*")
-        for root, dirs, _files in os.walk(input_dir):
-            for dir in dirs:
-                yield Path(root) / dir
-    else:
-        for p in input_dir.iterdir():
-            if p.is_dir():
-                yield p
+def list_files(input_dir: Path, include_subdirs: bool = True) -> list[Path]:
+    """Returns list (fullpath) of all files in a given directory"""
+    return [x for x in iter_files(input_dir, include_subdirs)]
 
 
 def is_dir_empty(directory: Path) -> bool:
