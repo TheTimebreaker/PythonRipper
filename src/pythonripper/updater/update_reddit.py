@@ -144,5 +144,5 @@ async def main(config: ConfigObject) -> None:
 if __name__ == "__main__":
     from pythonripper.toolbox.config import config
 
-    cf.init_logger(config, "error", False)
+    cf.init_logger(config, "error", True)
     asyncio.run(main(config))

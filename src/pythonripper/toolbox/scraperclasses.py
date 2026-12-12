@@ -664,7 +664,7 @@ class TaggableScraper(Scraper):
         # on the fly conversions
         if self.config.settings.general.image_conversion_settings.convert_while_downloading:
             for i, file in enumerate(dpath.iterdir()):
-                print(f'Converting file "{file.name}" (#{i})')
+                print(f'Processing file "{file.name}" (#{i})')
                 if file.suffix in IMAGE_FORMATS:
                     await f.image_converter_async(
                         file=file,
@@ -689,6 +689,7 @@ class TaggableScraper(Scraper):
 
 class DownloadhistoryScraper(TaggableScraper):
     DOWNLOADHISTORY_ID_TYPE: Literal["int", "str"] = "int"
+    history: f.SqlDownloadHistory
 
     def __init__(self, config: ConfigObject) -> None:
         super().__init__(config)
