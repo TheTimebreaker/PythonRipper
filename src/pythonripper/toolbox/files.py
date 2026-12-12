@@ -46,7 +46,12 @@ def match_extension(string: str, before_symbol: str = ".") -> str | None:
 def iter_filesystem_es(
     input_dir: Path, include_subdirs: bool = True, return_type: Literal["files", "directories", "both"] = "files"
 ) -> Generator[Path]:
-    # Build Everything search query
+    logging.info(
+        "Using 'Everything search' to iter elements from %s (%s).",
+        input_dir,
+        "including subdirectories" if include_subdirs else "without subdirectories",
+    )
+
     cli = shutil.which("es") or shutil.which("es.exe")
     if not cli:
         raise RuntimeError
@@ -94,6 +99,11 @@ def iter_filesystem_es(
 def iter_filesystem_walk(
     input_dir: Path, include_subdirs: bool = True, return_type: Literal["files", "directories", "both"] = "files"
 ) -> Generator[Path]:
+    logging.info(
+        "Using 'os.walk' to iter elements from %s (%s).",
+        input_dir,
+        "including subdirectories" if include_subdirs else "without subdirectories",
+    )
     if include_subdirs:
         # As much as I dislike os for this, it is about 10 times faster compared to Path().rglob("*")
         for root, dirs, files in os.walk(input_dir):
