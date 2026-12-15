@@ -389,8 +389,8 @@ wheels = [
 
 [[package]]
 name = "duplicate-image-finder"
-version = "2.1.0"
-source = { url = "https://github.com/TheTimebreaker/duplicate-image-finder/releases/download/v2.1.0/duplicate_image_finder-2.1.0-py3-none-any.whl" }
+version = "2.1.1"
+source = { url = "https://github.com/TheTimebreaker/duplicate-image-finder/releases/download/v2.1.1/duplicate_image_finder-2.1.1-py3-none-any.whl" }
 dependencies = [
     { name = "imagehash" },
     { name = "imagesize" },
@@ -400,7 +400,7 @@ dependencies = [
     { name = "send2trash" },
 ]
 wheels = [
-    { url = "https://github.com/TheTimebreaker/duplicate-image-finder/releases/download/v2.1.0/duplicate_image_finder-2.1.0-py3-none-any.whl", hash = "sha256:e1a4e4485cd56a4eea68aebe3201a27b6127158479107143b92b8fdba2de6fde" },
+    { url = "https://github.com/TheTimebreaker/duplicate-image-finder/releases/download/v2.1.1/duplicate_image_finder-2.1.1-py3-none-any.whl", hash = "sha256:b7258089c202f502f667ff0375936803e5da8eb379c74b0fcde6c1ea0cf89946" },
 ]
 
 [package.metadata]
@@ -860,20 +860,15 @@ wheels = [
 
 [[package]]
 name = "pydantic-gui-settings-editor"
-version = "0.4.0"
-source = { url = "https://github.com/TheTimebreaker/pydantic-gui-settings-editor/releases/download/v0.4.0/pydantic_gui_settings_editor-0.4.0-py3-none-any.whl" }
+version = "1.0.0"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pydantic" },
     { name = "pyside6" },
 ]
+sdist = { url = "https://files.pythonhosted.org/packages/58/4e/3fd56571e487825b5630c7558e8b7e6cc6a3231f79119c8932f056e28eb6/pydantic_gui_settings_editor-1.0.0.tar.gz", hash = "sha256:c279b212cfc22775afce09609014e549c39354a50aad203a70496eb9b57ad7eb", size = 14241, upload-time = "2026-11-27T18:20:25.583Z" }
 wheels = [
-    { url = "https://github.com/TheTimebreaker/pydantic-gui-settings-editor/releases/download/v0.4.0/pydantic_gui_settings_editor-0.4.0-py3-none-any.whl", hash = "sha256:289e44af32ff0fb562b8215171b1f5d62820f7909c5d1178cd3f814786fbeb84" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "pydantic", specifier = ">=2.13.5" },
-    { name = "pyside6", specifier = ">=6.11.2" },
+    { url = "https://files.pythonhosted.org/packages/38/dc/f7379ec613ad5597f6d0f393d5124e6264f3a5f688e029254acb49b15416/pydantic_gui_settings_editor-1.0.0-py3-none-any.whl", hash = "sha256:8a4a2464c0e0b29aebb34f4be01cc1e9001e96c9afe536844358b60030149bc1", size = 15022, upload-time = "2026-11-27T18:20:24.465Z" },
 ]
 
 [[package]]
@@ -979,7 +974,7 @@ requires-dist = [
     { name = "asyncstdlib", specifier = ">=3.14.0" },
     { name = "bs4", specifier = ">=0.0.2" },
     { name = "curl-cffi", specifier = ">=0.16.3" },
-    { name = "duplicate-image-finder", url = "https://github.com/TheTimebreaker/duplicate-image-finder/releases/download/v2.1.0/duplicate_image_finder-2.1.0-py3-none-any.whl" },
+    { name = "duplicate-image-finder", url = "https://github.com/TheTimebreaker/duplicate-image-finder/releases/download/v2.1.1/duplicate_image_finder-2.1.1-py3-none-any.whl" },
     { name = "ffmpeg", specifier = ">=1.4" },
     { name = "httpx", specifier = ">=0.28.1" },
     { name = "imagesize", specifier = ">=2.0.1" },
@@ -987,7 +982,7 @@ requires-dist = [
     { name = "plyer", specifier = ">=2.1.0" },
     { name = "psd-tools", specifier = ">=1.19.0" },
     { name = "pydantic", specifier = ">=2.13.5" },
-    { name = "pydantic-gui-settings-editor", url = "https://github.com/TheTimebreaker/pydantic-gui-settings-editor/releases/download/v0.4.0/pydantic_gui_settings_editor-0.4.0-py3-none-any.whl" },
+    { name = "pydantic-gui-settings-editor", specifier = ">=1.0.0" },
     { name = "pyside6", specifier = ">=6.11.2" },
     { name = "requests", specifier = ">=2.34.2" },
     { name = "selenium", specifier = ">=4.48.0" },
