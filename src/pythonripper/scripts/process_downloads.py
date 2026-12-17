@@ -355,5 +355,5 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
-    cf.init_logger(config, "info", False)
+    cf.init_logger(config, "error", False)
     asyncio.run(main())
