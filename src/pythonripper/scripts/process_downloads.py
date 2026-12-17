@@ -159,7 +159,17 @@ class Worker:
             if not file.is_file():
                 continue
 
-            relative_path = file.parent.relative_to(src_dir)
+            try:
+                relative_path = file.parent.relative_to(src_dir)
+            except ValueError:
+                logging.error(
+                    "Unable to move file: %s from src: %s to dst: %s , since the file isnt a relative to src (how is that possible? idk)",
+                    file,
+                    src_dir,
+                    dst_dir,
+                )
+                return
+
             dest_path = dst_dir / relative_path
             dest_path.mkdir(parents=True, exist_ok=True)
 
