@@ -447,9 +447,9 @@ def image_converter_sync(
     def funnel(
         img: Image.Image,
     ) -> Path:
-        logging.info("Pipe format: %s", img.format)
-        logging.info("Pipe mode: %s", img.mode)
-        logging.info("Pipe size: %s", img.size)
+        logging.debug("Pipe format: %s", img.format)
+        logging.debug("Pipe mode: %s", img.mode)
+        logging.debug("Pipe size: %s", img.size)
 
         file_converted = file.with_name(f"{file.stem}{goal_format}")
         if file_converted.is_file():
@@ -467,7 +467,7 @@ def image_converter_sync(
             img.save(file_converted, quality=quality_setting)
         elif goal_format == Format.JPEGXL:
             if img.mode == "P":  # palette not supported in JXL
-                logging.info("Changed image mode to RGB because of an unsupported color profile in the original.")
+                logging.debug("Changed image mode to RGB because of an unsupported color profile in the original.")
                 img = img.convert("RGB")
 
             try:
@@ -518,7 +518,7 @@ def image_converter_sync(
 
     try:
         conversion = is_conversion_needed()
-        logging.info(conversion)
+        logging.info("File: %s, Conversion needed: %s", file, conversion)
         if not conversion:
             return
 
